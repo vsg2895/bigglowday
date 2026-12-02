@@ -114,7 +114,9 @@ export default function OrderForm(): React.JSX.Element {
               </Link>
               <div className="text-[14px] text-muted">{line.label}</div>
             </div>
-            <div className="flex items-center gap-4">
+            {/* Wraps: the stepper, the line total and Remove are 312px side by side
+                and a phone's card is 254-302px wide inside its padding. */}
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
               <div className="flex items-center gap-1">
                 <button type="button" aria-label="One fewer" onClick={() => setQty(line.variantId, line.qty - 1)} className="h-9 w-9 rounded-full border border-line text-ink">
                   −

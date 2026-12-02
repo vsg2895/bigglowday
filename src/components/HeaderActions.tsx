@@ -44,9 +44,10 @@ export default function HeaderActions(): React.JSX.Element {
       </button>
 
       {open && (
-        /* Anchored under the button from `sm`; on a phone the header wraps and the
-           button sits left, so the panel is fixed to the viewport instead. */
-        <div role="dialog" aria-label="Cart" className="z-20 rounded border border-line bg-surface p-4 shadow-xl max-sm:fixed max-sm:inset-x-5 max-sm:top-16 sm:absolute sm:right-0 sm:top-14 sm:w-[min(360px,calc(100vw-40px))]">
+        /* Anchored under the button at every width. The actions sit at the right
+           edge of their row on a phone too now, so a panel aligned to their right
+           lands inside the page's own gutters rather than over them. */
+        <div role="dialog" aria-label="Cart" className="absolute right-0 top-14 z-20 w-[min(360px,calc(100vw-40px))] rounded border border-line bg-surface p-4 shadow-xl">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[12px] uppercase tracking-[0.12em] text-muted">Cart</span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close cart" className="-m-2 p-2 text-muted">

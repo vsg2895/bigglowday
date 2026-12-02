@@ -5,14 +5,16 @@ import { useState } from 'react'
 type State = 'idle' | 'sending' | 'done' | 'error'
 
 /**
- * The mailing list sign-up that sits in the header.
+ * The mailing list sign-up. It sits in the header from 58rem and in the
+ * footer below that, so BOTH are in the DOM on a phone and the input's id
+ * is a prop — two `subscribe-email`s would point every label at the first.
  *
  * It posts to our own /api/subscribe route, never to the perfume API — the
  * site key is server-only. The backend answers the same way whether the
  * address is new or already on the list, so this shows one thank-you either
  * way rather than leaking who is a customer.
  */
-export default function SubscribeForm(): React.JSX.Element {
+export default function SubscribeForm({ inputId = 'subscribe-email' }: { inputId?: string } = {}): React.JSX.Element {
   const [email, setEmail] = useState('')
   const [state, setState] = useState<State>('idle')
   const [message, setMessage] = useState('')
@@ -53,11 +55,11 @@ export default function SubscribeForm(): React.JSX.Element {
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-[1_1_260px] flex-col gap-1">
       <div className="box-border flex h-12 items-center gap-2 rounded-full border border-line bg-surface pl-5 pr-1.5">
-        <label htmlFor="subscribe-email" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           Your email
         </label>
         <input
-          id="subscribe-email"
+          id={inputId}
           type="email"
           required
           value={email}

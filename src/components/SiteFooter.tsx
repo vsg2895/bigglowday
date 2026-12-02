@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { PerfumeNav, PerfumeSettings } from '@shared/types/perfume'
+import SubscribeForm from './SubscribeForm'
 import { withFact } from '@/lib/format'
 
 const EYEBROW = 'text-[12px] uppercase tracking-[0.12em] text-muted'
@@ -24,6 +25,12 @@ export default function SiteFooter({ settings, nav }: { settings: PerfumeSetting
   return (
     <footer className="border-t border-line px-[clamp(20px,4vw,56px)] pb-8 pt-14">
       <div className="mx-auto flex max-w-[1320px] flex-col gap-10">
+        {/* The header's sign-up is hidden below 58rem — a fourth line there costs a
+            phone a quarter of its first screen — so this is the only one on a phone
+            and the only one in the DOM twice. Its input carries its own id. */}
+        <div className="max-w-[420px] min-[58rem]:hidden">
+          <SubscribeForm inputId="footer-subscribe-email" />
+        </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-8">
           <div className="flex flex-col">
             <div className="font-display text-[30px] leading-none">{settings.site_name}</div>

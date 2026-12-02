@@ -11,7 +11,7 @@ import ProductCard from '@/components/ProductCard'
 
 type Props = { params: Promise<{ slug: string }> }
 
-const H2 = 'm-0 font-display text-[40px] font-normal leading-[1.1]'
+const H2 = 'm-0 font-display text-[clamp(30px,5vw,40px)] font-normal leading-[1.1]'
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return (await getSitemap()).products.map((p) => ({ slug: p.slug }))

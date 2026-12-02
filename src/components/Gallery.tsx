@@ -12,7 +12,9 @@ export default function Gallery({ images, tint, alt }: { images: PerfumeImage[];
 
   return (
     <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-3">
-      <div className="relative flex min-h-[560px] items-center justify-center overflow-hidden rounded-[4px_160px_4px_4px] bg-surface-2">
+      {/* 560px of well plus a 160px corner is most of a phone's screen for one
+          bottle, and the corner is nearly half the width down there. */}
+      <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-[4px_96px_4px_4px] bg-surface-2 sm:min-h-[560px] sm:rounded-[4px_160px_4px_4px]">
         {current?.url ? (
           <Image src={current.url} alt={current.alt ?? alt} fill sizes="(max-width: 900px) 100vw, 640px" className="object-contain p-10" priority />
         ) : (

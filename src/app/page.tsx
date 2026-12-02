@@ -7,15 +7,23 @@ import NewArrivals from '@/components/NewArrivals'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
-const H2 = 'm-0 font-display text-[40px] font-normal leading-[1.1]'
+const H2 = 'm-0 font-display text-[clamp(30px,5vw,40px)] font-normal leading-[1.1]'
 const SECTION = 'px-[clamp(20px,4vw,56px)] pb-[88px]'
 const WRAP = 'mx-auto max-w-[1320px]'
 
-/** The three hero tiles, in the design's three shapes, by position. */
+/**
+ * The three hero tiles, in the design's three shapes, by position.
+ *
+ * Below `sm` they are one column at a third of the height: three tiles of
+ * 150-220px wide, two of them 420 and 480 tall, left the phone 916px of
+ * hero with a hole where the third wrapped — and a 120px corner on a 167px
+ * tile is most of the tile. The design's proportions return at `sm`, where
+ * the row is three across again.
+ */
 const TILE_SHAPES = [
-  'min-h-[420px] bg-secondary text-bg rounded-[4px_120px_4px_4px]',
-  'min-h-[340px] bg-surface-2 border border-line rounded',
-  'min-h-[480px] bg-accent text-bg rounded-[120px_4px_4px_4px]',
+  'min-h-[200px] sm:min-h-[420px] bg-secondary text-bg rounded-[4px_72px_4px_4px] sm:rounded-[4px_120px_4px_4px]',
+  'min-h-[200px] sm:min-h-[340px] bg-surface-2 border border-line rounded',
+  'min-h-[200px] sm:min-h-[480px] bg-accent text-bg rounded-[72px_4px_4px_4px] sm:rounded-[120px_4px_4px_4px]',
 ]
 
 export default async function HomePage(): Promise<React.JSX.Element> {
@@ -57,12 +65,12 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             </div>
           </div>
           {home.hero_tiles.length > 0 && (
-            <div className="grid min-w-0 flex-[1_1_520px] grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] items-end gap-4">
+            <div className="grid min-w-0 flex-[1_1_520px] grid-cols-1 items-end gap-4 sm:grid-cols-3">
               {home.hero_tiles.map((tile, i) => (
                 <Link key={tile.id} href={tile.url ?? '/catalog'} className={`relative box-border flex flex-col justify-between overflow-hidden p-6 ${TILE_SHAPES[i % TILE_SHAPES.length]}`}>
                   {tile.image_url && <Image src={tile.image_url} alt="" fill sizes="(max-width: 640px) 100vw, 320px" className="object-cover opacity-60" />}
                   <span className={`relative text-[13px] uppercase tracking-[0.12em] ${i % 3 === 1 ? 'text-muted' : ''} ${i % 3 === 2 ? 'self-end' : ''}`}>{tile.number}</span>
-                  <span className="relative font-display text-[40px] leading-none">{tile.title}</span>
+                  <span className="relative font-display text-[clamp(30px,5vw,40px)] leading-none">{tile.title}</span>
                 </Link>
               ))}
             </div>
@@ -95,7 +103,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
       {/* ── Samples ────────────────────────────────────────────────────── */}
       {settings.samples_title && (
         <section id="samples" className={SECTION}>
-          <div className={`${WRAP} box-border flex flex-wrap items-center gap-10 rounded-[4px_4px_160px_4px] bg-secondary p-[clamp(28px,5vw,64px)] text-bg`}>
+          <div className={`${WRAP} box-border flex flex-wrap items-center gap-10 rounded-[4px_4px_96px_4px] bg-secondary p-[clamp(28px,5vw,64px)] text-bg sm:rounded-[4px_4px_160px_4px]`}>
             <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
               <div className="text-[13px] uppercase tracking-[0.14em]">Samples</div>
               <h2 className="m-0 font-display text-[clamp(36px,4.5vw,60px)] font-normal leading-none">{settings.samples_title}</h2>

@@ -20,7 +20,7 @@ export default function NewArrivals({ title, products }: { title: string; produc
     <section id="new" className="px-[clamp(20px,4vw,56px)] pb-[88px]">
       <div className="mx-auto flex max-w-[1320px] flex-col gap-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="m-0 font-display text-[40px] font-normal leading-[1.1]">{title}</h2>
+          <h2 className="m-0 font-display text-[clamp(30px,5vw,40px)] font-normal leading-[1.1]">{title}</h2>
           <div role="group" aria-label={`Filter ${title.toLowerCase()}`} className="flex flex-wrap gap-2">
             {TABS.map((t) => (
               <button
