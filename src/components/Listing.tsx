@@ -5,13 +5,17 @@ import Pagination from './Pagination'
 import ProductCard from './ProductCard'
 import SortSelect from './SortSelect'
 import Expandable from './Expandable'
-import type { Crumb } from '@/lib/seo'
+import { itemListJsonLd, JsonLd, type Crumb } from '@/lib/seo'
 
 /**
  * The catalog page of the design: breadcrumbs, title with count and sort,
  * the filter rail beside the grid, pagination, and the "About …" text with
  * its Expand control. Used by the catalog, category, brand, note and
  * perfumer pages — only the scope and the texts differ.
+ *
+ * The ItemList structured data is emitted HERE rather than on each of those
+ * five pages, for the same reason the markup is: one grid, one description of
+ * it. A page that grew its own copy would be the one that drifted.
  */
 export default function Listing({
   basePath,
@@ -34,6 +38,10 @@ export default function Listing({
 
   return (
     <main className="px-[clamp(20px,4vw,56px)] pb-[88px] pt-8">
+      {/* The products on THIS page, in the order shown. Skipped when the grid
+          is empty: an ItemList of nothing is not a listing, it is a filter
+          that matched no products. */}
+      {products.length > 0 && <JsonLd data={itemListJsonLd(products, title)} />}
       <div className="mx-auto flex max-w-[1320px] flex-col gap-8">
         <div className="flex flex-col gap-4">
           <Breadcrumbs crumbs={crumbs} />

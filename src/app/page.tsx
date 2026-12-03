@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { getHome, getNav, getSettings } from '@/lib/api'
 import { fillTokens, withFact } from '@/lib/format'
 import NewArrivals from '@/components/NewArrivals'
+import { JsonLd, organizationJsonLd, websiteJsonLd } from '@/lib/seo'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
@@ -40,6 +41,13 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
   return (
     <>
+      {/* Who publishes this and what the site is called, stated once on the
+          home page. An engine falls back to the <title> of whatever it last
+          crawled when nothing says otherwise — which is how this domain spent
+          months labelled "Casino Admin" in the results after the admin build
+          was served here. */}
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={websiteJsonLd(settings.meta_description)} />
       {/* ── Hero ───────────────────────────────────────────────────────── */}
       <section className="px-[clamp(20px,4vw,56px)] pb-[72px] pt-16">
         <div className={`${WRAP} flex flex-wrap items-end gap-12`}>

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProduct, getSettings, getSitemap } from '@/lib/api'
 import { genderLabel, genderPhrase } from '@/lib/format'
-import { JsonLd, productJsonLd } from '@/lib/seo'
+import { JsonLd, productJsonLd, SHARE_IMAGES } from '@/lib/seo'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Gallery from '@/components/Gallery'
 import ProductBuy from '@/components/ProductBuy'
@@ -27,7 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.meta_title ?? full,
     description: p.meta_description ?? (p.description ? p.description.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) : undefined),
     alternates: { canonical: `/product/${p.slug}` },
-    openGraph: { images: p.images.map((i) => i.url).filter((u): u is string => !!u) },
+    // The bottle's own photographs when it has any, else the site card.
+    // Metadata merges shallowly, so writing `openGraph` here REPLACES the
+    // layout's — a product with no image shipped a card with no picture.
+    openGraph: (() => {
+      const images = p.images.map((i) => i.url).filter((u): u is string => !!u)
+      return { type: 'website' as const, images: images.length > 0 ? images : SHARE_IMAGES }
+    })(),
   }
 }
 
