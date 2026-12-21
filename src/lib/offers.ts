@@ -36,7 +36,7 @@
  * None of them may take a NEXT_PUBLIC_ prefix: that inlines a value into the
  * browser bundle, and publishing a site key is a security incident.
  */
-import type { SpecialOffer } from '@shared/types/specialOffer'
+import type { SpecialOffer, SpecialOfferListingCopy } from '@shared/types/specialOffer'
 
 const API = process.env.API_URL
 const KEY = process.env.API_SITE_KEY
@@ -83,6 +83,17 @@ async function offerFetch<T>(path: string, tags: string[]): Promise<T | null> {
  * An empty array covers both "there are none" and "the read failed"; the page
  * renders its empty state either way rather than a 500 on a perfume store.
  */
+/**
+ * The admin's wording for this listing page, or `{}`.
+ *
+ * `offerFetch` already fails soft — it returns null rather than throwing — so
+ * an unreachable casino API is indistinguishable from "nobody has changed
+ * anything", and both leave the page on the wording it ships.
+ */
+export async function getOfferListingCopy(): Promise<SpecialOfferListingCopy> {
+  return (await offerFetch<SpecialOfferListingCopy>('/special-offers/page-copy', ['special-offers'])) ?? {}
+}
+
 export async function getSpecialOffers(): Promise<SpecialOffer[]> {
   return (await offerFetch<SpecialOffer[]>('/special-offers', ['special-offers'])) ?? []
 }

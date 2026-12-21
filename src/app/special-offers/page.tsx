@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getSpecialOffers } from '@/lib/offers'
+import { getOfferListingCopy, getSpecialOffers } from '@/lib/offers'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import OfferCard from '@/components/OfferCard'
 import { JsonLd, linkListJsonLd, SHARE_IMAGES } from '@/lib/seo'
@@ -28,7 +28,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SpecialOffersPage(): Promise<React.JSX.Element> {
-  const offers = await getSpecialOffers()
+  /*
+   * The admin's wording for this page, or `{}` when nobody has changed
+   * anything — which is also what an unreachable API returns, so every `??`
+   * below falls back to the wording this page ships.
+   *
+   * `generateMetadata` above stays on TITLE/DESCRIPTION deliberately: it also
+   * decides the soft-404 robots tag from the same cached read, and the title
+   * of a listing is not something a copy field should be quietly rewriting.
+   */
+  const [offers, copy] = await Promise.all([getSpecialOffers(), getOfferListingCopy()])
 
   return (
     <main className="px-[clamp(20px,4vw,56px)] pb-[88px] pt-8">
@@ -40,18 +49,18 @@ export default async function SpecialOffersPage(): Promise<React.JSX.Element> {
         <div className="flex flex-col gap-4">
           <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: TITLE }]} />
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] font-normal leading-none">{TITLE}</h1>
+            <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] font-normal leading-none">{copy.listing_title ?? TITLE}</h1>
             {offers.length > 0 && (
               <span className="text-muted">
                 {offers.length} {offers.length === 1 ? 'offer' : 'offers'}
               </span>
             )}
           </div>
-          <p className="m-0 max-w-[720px] text-[17px] text-muted">{DESCRIPTION}</p>
+          <p className="m-0 max-w-[720px] text-[17px] text-muted">{copy.listing_intro ?? DESCRIPTION}</p>
         </div>
 
         {offers.length === 0 ? (
-          <p className="m-0 text-muted">There are no offers running at the moment. Please check back soon.</p>
+          <p className="m-0 text-muted">{copy.listing_empty ?? 'There are no offers running at the moment. Please check back soon.'}</p>
         ) : (
           <>
             <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
