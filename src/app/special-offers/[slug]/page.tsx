@@ -117,6 +117,23 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
    * short enough to stay on one line inside a button. Anything longer falls
    * back to the operator's name, which is always true and always short.
    */
+  /**
+   * The strings an admin may have rewritten for this site, or for THIS casino
+   * on this site.
+   *
+   * `page_copy` carries only the keys somebody actually overrode, already
+   * resolved: the casino's wording over the site's, every token substituted,
+   * and the third step already picked by whether this offer has a bonus code.
+   * Every `??` below therefore falls back to the sentence this page has always
+   * shipped — which is why an unreachable API, an API deployed before this
+   * field existed, and "nobody has changed anything" all render identically.
+   *
+   * It is declared HERE, above the first `??` that reads it, because several
+   * of them — the claim label, the line under the button — are computed long
+   * before the claim block further down.
+   */
+  const copy = offer.page_copy
+
   const bonusHeadline = (offer.bonuses ?? '')
     .split(/[.·|]/)[0]
     // Everything from here on is a CONDITION, not the prize — "for
@@ -136,9 +153,8 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
    * only when there is a figure to print.
    */
   const microcopy = [
-    terms?.min_deposit?.trim() ? `Min deposit ${terms.min_deposit.trim()}` : null,
-    'T&Cs apply',
-    '18+',
+    terms?.min_deposit?.trim() ? (copy?.microcopy_deposit ?? `Min deposit ${terms.min_deposit.trim()}`) : null,
+    copy?.microcopy_tail ?? 'T&Cs apply · 18+',
   ].filter((part): part is string => part !== null).join(' · ')
 
   const bonusCode = terms?.bonus_code?.trim() ?? ''
@@ -169,23 +185,12 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
         },
   ]
 
-  /**
-   * The wording an admin may have rewritten for this site.
-   *
-   * `claim_guide` comes from /special-offers/{slug} ALREADY RESOLVED: this
-   * site's overrides where the admin set any, the shipped default everywhere
-   * else, {casino} and {code} substituted, and the third step already chosen
-   * by whether this offer carries a bonus code. The page renders it as given
-   * and decides nothing.
-   *
-   * `defaultSteps` above is the FALLBACK, not dead code. An API that cannot be
-   * reached, or one deployed before this field existed, leaves `claim_guide`
-   * undefined — and then the section keeps the sentences it has always shown
-   * instead of vanishing or rendering empty cards. Keep the two in step.
-   */
-  const claimGuide = offer.claim_guide
-  const claimHeading = claimGuide?.heading?.trim() || 'Claim it in 3 steps'
-  const steps = claimGuide?.steps?.length ? claimGuide.steps : defaultSteps
+  const claimHeading = copy?.claim_heading ?? 'Claim it in 3 steps'
+  const steps = [
+    { title: copy?.step_one_title ?? defaultSteps[0].title, body: copy?.step_one_body ?? defaultSteps[0].body },
+    { title: copy?.step_two_title ?? defaultSteps[1].title, body: copy?.step_two_body ?? defaultSteps[1].body },
+    { title: copy?.step_three_title ?? defaultSteps[2].title, body: copy?.step_three_body ?? defaultSteps[2].body },
+  ]
 
   /**
    * Whether the Key terms card has anything to put in it. A heading over an
@@ -260,7 +265,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
               rel="nofollow sponsored noopener"
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-bg px-5 text-[14px] font-semibold text-ink hover:text-ink"
             >
-              Claim now
+              {copy?.sticky_cta ?? 'Claim now'}
             </a>
           </div>
         </div>
@@ -321,7 +326,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
                     rel="nofollow sponsored noopener"
                     className="mt-6 inline-flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-8 text-[17px] font-semibold text-bg hover:text-bg sm:w-auto"
                   >
-                    {claimLabel}
+                    {copy?.claim_cta ?? claimLabel}
                     <span aria-hidden>→</span>
                   </a>
                   <p className="mt-2.5 text-[13px] text-muted">{microcopy}</p>
@@ -372,14 +377,14 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
           {/* ── KEY TERMS ────────────────────────────────────────────────── */}
           {hasTerms && terms && (
             <section className="mt-12" aria-labelledby="key-terms">
-              <h2 id="key-terms" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">Key terms</h2>
+              <h2 id="key-terms" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">{copy?.terms_heading ?? 'Key terms'}</h2>
               <div className="mt-4 rounded border border-line bg-surface px-5 py-1.5">
                 <TermRow label="Wagering" value={terms.wagering_requirement} />
                 <TermRow label="Min. deposit" value={terms.min_deposit} />
                 <TermRow label="Max. cashout" value={terms.max_cashout} />
                 <TermRow label="Bonus code" value={terms.bonus_code} />
                 <TermRow label="Ends" value={expiryLabel(terms.expires_at)} />
-                {offer.casino?.name && <TermRow label="Offer by" value={offer.casino.name} />}
+                {offer.casino?.name && <TermRow label={copy?.terms_offer_by ?? 'Offer by'} value={offer.casino.name} />}
                 {terms.terms_url && (
                   <div className="border-t border-line py-3.5">
                     <a
@@ -398,7 +403,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
 
           {offer.description && (
             <section className="mt-12" aria-labelledby="about-offer">
-              <h2 id="about-offer" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">About this offer</h2>
+              <h2 id="about-offer" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">{copy?.about_heading ?? 'About this offer'}</h2>
               <div className="prose-store mt-3.5 max-w-[68ch] text-[16px]" dangerouslySetInnerHTML={{ __html: offer.description }} />
             </section>
           )}
@@ -407,10 +412,10 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
             <section className="mt-14" aria-labelledby="more-offers">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <h2 id="more-offers" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">
-                  More {offer.bonus_category_name ?? 'offers'}
+                  {copy?.more_heading ?? `More ${offer.bonus_category_name ?? 'offers'}`}
                 </h2>
                 <Link href="/special-offers" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink">
-                  Show all →
+                  {copy?.more_show_all ?? 'Show all →'}
                 </Link>
               </div>
               {/* Three fixed columns, not the `auto-fit` track roulettingo
@@ -426,7 +431,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
                       )}
                       <span className="font-display text-[22px] leading-tight">{other.title}</span>
                       {other.bonuses && <span className="text-[14px] text-muted">{other.bonuses}</span>}
-                      <span className="mt-2 text-[14px] font-semibold text-accent">View offer →</span>
+                      <span className="mt-2 text-[14px] font-semibold text-accent">{copy?.more_card_cta ?? 'View offer →'}</span>
                     </Link>
                   </li>
                 ))}
@@ -437,10 +442,18 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
           {/* The 18+ line CLOSES the page and names the commission — the
               disclosure an affiliate page owes its reader, and doubly so on a
               domain that otherwise sells perfume. */}
+          {/* The closing 18+ line, which an admin may replace outright.
+              ONE key for the whole sentence, not a bold lead plus a body: the two
+              halves are markup that differs per site, and an override of one half
+              would render against a half it was never written for. */}
           <p className="m-0 mt-12 border-t border-line pt-6 text-[13px] leading-relaxed text-muted">
-            <b className="font-semibold text-ink">18+ only.</b> Gambling can be addictive — set limits and stop when it
-            stops being fun. {SITE_NAME} earns a commission if you sign up through these links; it does not change what
-            you pay.
+            {copy?.footer_note ?? (
+              <>
+                <b className="font-semibold text-ink">18+ only.</b> Gambling can be addictive — set limits and stop when it
+                stops being fun. {SITE_NAME} earns a commission if you sign up through these links; it does not change what
+                you pay.
+              </>
+            )}
           </p>
         </div>
       </main>
