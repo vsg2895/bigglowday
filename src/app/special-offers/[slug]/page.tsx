@@ -149,7 +149,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
    * true of every offer here: the account is made through our link, and the
    * casino verifies the address before it credits anything.
    */
-  const steps: Array<{ title: string; body: string }> = [
+  const defaultSteps: Array<{ title: string; body: string }> = [
     {
       title: `Open ${offer.casino?.name ?? 'the casino'}`,
       body: 'Use the button above, so the offer is tied to the account you create.',
@@ -168,6 +168,24 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
           body: 'The bonus appears once the casino has approved the claim.',
         },
   ]
+
+  /**
+   * The wording an admin may have rewritten for this site.
+   *
+   * `claim_guide` comes from /special-offers/{slug} ALREADY RESOLVED: this
+   * site's overrides where the admin set any, the shipped default everywhere
+   * else, {casino} and {code} substituted, and the third step already chosen
+   * by whether this offer carries a bonus code. The page renders it as given
+   * and decides nothing.
+   *
+   * `defaultSteps` above is the FALLBACK, not dead code. An API that cannot be
+   * reached, or one deployed before this field existed, leaves `claim_guide`
+   * undefined — and then the section keeps the sentences it has always shown
+   * instead of vanishing or rendering empty cards. Keep the two in step.
+   */
+  const claimGuide = offer.claim_guide
+  const claimHeading = claimGuide?.heading?.trim() || 'Claim it in 3 steps'
+  const steps = claimGuide?.steps?.length ? claimGuide.steps : defaultSteps
 
   /**
    * Whether the Key terms card has anything to put in it. A heading over an
@@ -336,7 +354,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
           {/* ── CLAIM IT IN 3 STEPS ──────────────────────────────────────── */}
           {claim && (
             <section className="mt-14" aria-labelledby="how-to-claim">
-              <h2 id="how-to-claim" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">Claim it in 3 steps</h2>
+              <h2 id="how-to-claim" className="m-0 font-display text-[clamp(28px,3vw,34px)] font-normal leading-tight">{claimHeading}</h2>
               <ol className="m-0 mt-5 grid list-none gap-3.5 p-0 sm:grid-cols-3">
                 {steps.map((step, i) => (
                   <li key={step.title} className="rounded border border-line bg-surface p-5">
