@@ -134,3 +134,26 @@ export function itemListJsonLd(products: PerfumeProductCard[], name: string): Wi
 export function JsonLd({ data }: { data: object }): React.JSX.Element {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
 }
+
+/**
+ * An ItemList of plain links, for a listing whose rows are not products.
+ *
+ * Names and URLs only, for the same reason {@see itemListJsonLd} carries no
+ * nested Product: the detail page is where an item describes itself, and a
+ * partial copy on the grid is how two pages end up stating different facts
+ * about one thing.
+ */
+export function linkListJsonLd(items: Array<{ name: string; url: string }>, name: string): WithContext<ItemList> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      url: item.url,
+    })),
+  }
+}
