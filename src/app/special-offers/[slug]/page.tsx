@@ -274,7 +274,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
       <main className="px-[clamp(20px,4vw,56px)] pb-[88px] pt-8">
         <div className="mx-auto flex max-w-[1200px] flex-col">
           <Breadcrumbs
-            crumbs={[{ label: 'Home', href: '/' }, { label: 'Special offers', href: '/special-offers' }, { label: offer.title }]}
+            crumbs={[{ label: copy?.breadcrumb_home ?? 'Home', href: '/' }, { label: copy?.breadcrumb_offers ?? 'Special offers', href: '/special-offers' }, { label: offer.title }]}
           />
 
           {/* ── HERO ─────────────────────────────────────────────────────
@@ -306,16 +306,20 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
                   claimable. */}
               {expired ? (
                 <p className="mt-6 rounded border border-line bg-surface px-5 py-4 text-[15px] text-muted">
-                  This offer ended
-                  {terms?.expires_at ? (
+                  {copy?.expired_note ?? (
                     <>
-                      {' '}
-                      on <time dateTime={terms.expires_at}>{expiryLabel(terms.expires_at)}</time>
+                      This offer ended
+                      {terms?.expires_at ? (
+                        <>
+                          {' '}
+                          on <time dateTime={terms.expires_at}>{expiryLabel(terms.expires_at)}</time>
+                        </>
+                      ) : null}
+                      . It is no longer available to claim.
                     </>
-                  ) : null}
-                  . It is no longer available to claim.{' '}
+                  )}{' '}
                   <Link href="/special-offers" className="underline underline-offset-4">
-                    See current offers
+                    {copy?.expired_link ?? 'See current offers'}
                   </Link>
                 </p>
               ) : claim ? (
@@ -333,7 +337,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
                 </>
               ) : (
                 <p className="mt-6 rounded border border-line bg-surface px-5 py-4 text-[15px] text-muted">
-                  This offer has no link at the moment.
+                  {copy?.no_link_note ?? 'This offer has no link at the moment.'}
                 </p>
               )}
 
@@ -342,7 +346,7 @@ export default async function SpecialOfferPage({ params }: Props): Promise<React
               <div className="mt-5 text-[14px] text-muted">
                 {offer.rating > 0 && <>{offer.rating.toFixed(1)} ★</>}
                 {offer.rating > 0 && offer.casino?.name && ' · '}
-                {offer.casino?.name && <>Offer by <b className="font-semibold text-ink">{offer.casino.name}</b></>}
+                {offer.casino?.name && <>{copy?.hero_offer_by ?? 'Offer by'} <b className="font-semibold text-ink">{offer.casino.name}</b></>}
               </div>
             </div>
 
